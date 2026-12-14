@@ -9,7 +9,7 @@ TITLE = "Zero Profit — a book in progress"
 def page(title, body, nav=""):
     return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)}</title><link rel="stylesheet" href="style.css"></head>
+<title>{html.escape(title)}</title><meta name="claude:search" content="A draft book about zero-profit food stores and a village that runs without money, with story and essay chapters. Readers page through chapters and play with animated, interactive diagrams of pricing and a community serves board. An online book or long-form explainer."><link rel="stylesheet" href="style.css"></head>
 <body><main><nav class="top"><a href="index.html">← Contents</a><span>Zero Profit · draft</span></nav>
 {body}{nav}</main><script src="viz.js"></script></body></html>"""
 
