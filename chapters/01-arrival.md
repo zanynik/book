@@ -11,7 +11,7 @@ kind: story
 
 I had been travelling for six weeks when I first heard about the village.
 
-By then I had the traveller's fatigue that nobody talks about. New beaches, new temples, new noodles, new faces, new languages to mangle. Every country was different and every country was, somehow, the same: you arrived, you changed your money, you learned the price of a bottle of water, and from then on you saw the place through that number. *Expensive here. Cheap there.* The scenery changed. The arithmetic did not.
+I had left home angry — at the news, at the wars, at the shirts made by children and the forests burned for cattle feed, at a world that seemed to know exactly what was wrong and could not stop doing it. Travelling was supposed to help. By then it had only added the traveller's fatigue that nobody talks about. New beaches, new temples, new noodles, new faces, new languages to mangle. Every country was different and every country was, somehow, the same: you arrived, you changed your money, you learned the price of a bottle of water, and from then on you saw the place through that number. *Expensive here. Cheap there.* The scenery changed. The arithmetic did not.
 
 "You should go to the village," said the woman at the guesthouse, when I told her this. "It's the only place I've been where the arithmetic changes."
 

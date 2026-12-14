@@ -1,8 +1,6 @@
-# Questions for you (round 1)
+# Questions for you (round 2)
 
-1. **Real or imagined?** Does a zero-profit store already exist (yours or anyone's)? If yes, tell me its true story — the first day, the first volunteer, the first price drop.
-2. **The village's name.** "Free Village" is generic. Ideas: *Anicca*, *Enough*, *Sama*. What does the place feel like to you?
-3. **The word "serves".** Keep it, or something else (share / enough / for-each)? What do *you* hear when you say it?
-4. **Free riders.** A visitor takes everything and never volunteers. What does the village do — honestly?
-5. **The transition.** How do people in the early stores pay rent while the system is half-built?
-6. **Who's the traveller?** Someone like you? A sceptic? An economist?
+1. **Decisions.** In the village, who decides big things — where to build the new clinic, whether to dig a well? Is there any voting?
+2. **Scarce things.** Some things can't be divided: a house by the river, a surgeon's hour. How does the board handle them?
+3. **The border.** The village still lives inside a money world. How does it buy what it can't make — steel, medicine, phones?
+4. **Your story.** Why you? What moment made you decide to actually start a store?

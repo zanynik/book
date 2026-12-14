@@ -225,6 +225,64 @@
     });
   }
 
-  const reg = { breath, arrival, rockets, rupee, serves, loop: loopViz };
+  // ---------- 7. The ladder: store → warehouse → van → farm → village ----------
+  function ladder(root) {
+    const { ctx, W, H } = setup(root, 280);
+    const steps = [['one store', 'prices = supplier + costs'], ['volunteers', 'labour cost falls'], ['shared warehouse', 'buy together'],
+      ['own transport', 'no freight margin'], ['partner farms', 'no trader margin'], ['own fields', 'no supplier price'], ['the board', 'price → serves']];
+    const ctr = el('div', '', root); ctr.className = 'controls';
+    const sl = el('label', 'step <input type="range" min="0" max="6" value="0">', ctr).querySelector('input');
+    const play = el('button', 'play', ctr); let auto = true; play.onclick = () => { auto = !auto; play.textContent = auto ? 'pause' : 'play'; };
+    play.textContent = 'pause'; let last = 0, v = 0;
+    loop((t) => {
+      if (auto && t - last > 1.6) { last = t; sl.value = (+sl.value + 1) % 7; }
+      const k = +sl.value; v += (k - v) * 0.1;
+      const c = C(), w = W(); ctx.clearRect(0, 0, w, H);
+      const sw = (w - 40) / 7;
+      steps.forEach((s, i) => {
+        const x = 20 + i * sw, h = 30 + i * 18, y = 200 - h, on = i <= v + 0.01;
+        ctx.fillStyle = on ? (i === 6 ? c.warm : c.green) : c.line; ctx.fillRect(x + 4, y, sw - 8, h);
+        ctx.fillStyle = on ? c.ink : c.muted; ctx.font = '12px system-ui'; ctx.textAlign = 'center';
+        const words = s[0].split(' '); words.forEach((wd, j) => ctx.fillText(wd, x + sw / 2, 220 + j * 14));
+      });
+      // price bar
+      const price = 100 - Math.min(v, 5) * 14 - (v > 5 ? 30 : 0);
+      ctx.textAlign = 'left'; ctx.fillStyle = c.ink; ctx.font = '14px system-ui';
+      ctx.fillText(k < 6 ? `price of a basket: €${Math.max(price, 0).toFixed(0)}  ·  ${steps[k][1]}` : 'no price left — the board says "serves 5 per person"', 20, 24);
+      ctx.fillStyle = c.line; ctx.fillRect(20, 34, w - 40, 6); ctx.fillStyle = k < 6 ? c.green : c.warm;
+      ctx.fillRect(20, 34, (w - 40) * Math.max(price, 0) / 100, 6);
+    });
+    el('div', 'Each rung removes a margin from the chain. At the top, there is no purchase price left to report — so a serves board takes its place. (Illustrative numbers.)', root).className = 'cap';
+  }
+
+  // ---------- 8. Where a euro goes + year-end refund ----------
+  function refund(root) {
+    const { ctx, W, H } = setup(root, 250);
+    const ctr = el('div', '', root); ctr.className = 'controls';
+    const yr = el('button', 'Run the year-end refund', ctr); let r = 0, go = false; yr.onclick = () => { go = !go; yr.textContent = go ? 'Back to the till' : 'Run the year-end refund'; };
+    const shoppers = [['Asha', 1200], ['Ben', 300], ['Chen', 2400], ['Dara', 600], ['Eli', 900]];
+    const total = shoppers.reduce((a, s) => a + s[1], 0), surplus = total * 0.03;
+    loop(() => {
+      r += ((go ? 1 : 0) - r) * 0.06;
+      const c = C(), w = W(); ctx.clearRect(0, 0, w, H);
+      ctx.font = '13px system-ui'; ctx.textAlign = 'left'; ctx.fillStyle = c.ink;
+      ctx.fillText('€1 at the till:', 20, 22);
+      const parts = [['food from suppliers', .80, c.green], ['rent, power, van', .17, c.muted], ['unspent (estimate error)', .03, c.warm]];
+      let x = 20; const bw = w - 40;
+      parts.forEach(([n, f, col]) => { ctx.fillStyle = col; ctx.fillRect(x, 30, bw * f, 26); if (bw * f > 90) { ctx.fillStyle = '#fff'; ctx.fillText(n + ' ' + Math.round(f * 100) + 'c', x + 8, 48); } x += bw * f; });
+      ctx.fillStyle = c.muted; ctx.fillText('profit: 0c', 20, 76);
+      ctx.fillStyle = c.ink; ctx.fillText(`Year end: surplus €${surplus.toFixed(0)} returned in proportion to what each person spent`, 20, 104);
+      const rowH = 26; shoppers.forEach(([n, spent], i) => {
+        const y = 118 + i * rowH, share = spent / total, back = surplus * share;
+        ctx.fillStyle = c.muted; ctx.fillText(n, 20, y + 14);
+        const maxw = w - 300; ctx.fillStyle = c.line; ctx.fillRect(70, y + 4, maxw * spent / 2400, 12);
+        ctx.fillStyle = c.warm; ctx.fillRect(70, y + 4, maxw * spent / 2400 * r, 12);
+        ctx.fillStyle = c.ink; ctx.fillText(`spent €${spent} → back €${(back * r).toFixed(2)}`, 84 + maxw, y + 14);
+      });
+    });
+    el('div', 'Membership costs one cent, charged on the first purchase. The store keeps nothing. (Illustrative numbers.)', root).className = 'cap';
+  }
+
+  const reg = { breath, arrival, rockets, rupee, serves, loop: loopViz, ladder, refund };
   document.querySelectorAll('.viz[data-viz]').forEach((e) => { const f = reg[e.dataset.viz]; if (f) f(e); });
 })();
