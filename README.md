@@ -1,2 +1,10 @@
-# book
-Zero profit food book
+# Zero Profit — a book in progress
+
+From a zero-profit grocery store to a village without money, and the flourishing of human potential.
+
+- `chapters/` — the manuscript (Markdown). Story and essay chapters alternate.
+- `site/` — styles and the animated visualisations (`viz.js`).
+- `OUTLINE.md`, `QUESTIONS.md` — working outline and open questions for the author.
+- `build.py` — builds the website into `_site/`; GitHub Actions publishes it to the `gh-pages` branch.
+
+Website: https://zanynik.github.io/book/ (once Pages is set to the `gh-pages` branch).
