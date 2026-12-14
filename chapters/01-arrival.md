@@ -23,7 +23,7 @@ Inside, a young man with a sunburnt nose and a clipboard asked my name and how l
 
 "A week, maybe. How much is—"
 
-He smiled the way you smile at a joke you have heard a thousand times and still like. "Nothing. Here." He turned a tablet toward me. "These are the rooms free tonight. Pick whichever you like."
+He smiled the way you smile at a joke you have heard a thousand times and still like. "Nothing. Well — almost nothing. Some medicines we still buy from outside, and those still have a price on them. Fewer every year." He shrugged. "Food, rooms, clothes: nothing." He turned a tablet toward me. "These are the rooms free tonight. Pick whichever you like."
 
 There were four. A bunk in a shared house near the river. A small room above a bakery. A hut at the edge of the orchards. A room in a big old building in the centre, next to a café.
 

@@ -20,7 +20,7 @@ It is easy to mistake a zero-profit store for something familiar. It helps to pu
 
 The closest relative is the cooperative, and it deserves credit. Since the Rochdale Pioneers opened their shop in England in 1844, consumer co-ops have returned surplus to members in proportion to what they bought — the *patronage refund*. The zero-profit store keeps that idea. What it changes is three things:
 
-1. **No entry barrier.** A co-op membership fee or share purchase, however small, divides the world into members and non-members. Making it one cent, charged automatically on the first purchase, makes every shopper a member without anyone having to decide to join.
+1. **No entry barrier.** Ideally, membership would simply be free. But in Germany a cooperative (*eingetragene Genossenschaft*) needs its members to hold at least one share, so some amount has to exist.<sup>2</sup> The answer is to make it as small as possible: one cent, charged automatically with the first purchase. Every shopper becomes a member without having to decide to join, and the line between members and non-members disappears in practice.
 2. **No margin at all.** A co-op may still add a margin to build reserves or fund expansion. The zero-profit store adds none. Its price is a report of cost.
 3. **No growth from the till.** Expansion never comes from the shoppers' money — not through margins, not through loans that must be repaid from margins. It comes from gifts: donations, volunteer hours, land and equipment given freely. This is the non-profit sector's engine, attached to a co-op's body.
 
@@ -34,7 +34,15 @@ This is the subtle part. Any capital that expects a return puts pressure on the 
 
 Gifts want nothing back. So a store grown from gifts can stay at zero.
 
-Is it realistic to grow from gifts? The idli grandmother suggests something about human nature that economists rarely model: **a visible act of service attracts resources.** When people see something that is plainly not trying to extract from them, many of them want to help it exist. Food banks, open-source software, Wikipedia, temple kitchens that feed thousands a day — all run largely on this.
+Is it realistic to grow from gifts? The idli grandmother (in real life, M. Kamalathal of Vadivelampalayam near Coimbatore, who sold idlis for one rupee for decades and in 2022 was given a house by the businessman Anand Mahindra after her story spread)<sup>3</sup> suggests something about human nature that economists rarely model: **a visible act of service attracts resources.** When people see something that is plainly not trying to extract from them, many of them want to help it exist. Food banks, open-source software, Wikipedia, temple kitchens that feed thousands a day — all run largely on this.
+
+## Volunteers
+
+A volunteer in the store gets the same low prices everyone gets. That is the main point: their hours are what make the prices low. Beyond that, a small token of thanks, such as a bag of groceries after a shift, is a nice thing to do and costs very little, far less than a wage. It is a gesture, not a rule.
+
+## Day one, in Munich
+
+Picture the first store. It is small. Basic necessities on the shelves: rice, lentils, flour, oil, pasta, vegetables, soap. And at the till: nobody. Shoppers scan and pay themselves. There is no farm yet, no warehouse, no van. Just a room, a supplier, a price list that shows the cost, and a stubborn idea.
 
 ## The cost of going first
 

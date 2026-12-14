@@ -312,6 +312,63 @@
     el('div', 'Same market at the start. Then every volunteer and every rung of integration pulls the network’s price away from the supply-and-demand line — until there is no price left, only a board. (Illustrative.)', root).className = 'cap';
   }
 
-  const reg = { breath, arrival, rockets, rupee, serves, loop: loopViz, ladder, refund, detach };
+  // ---------- 10. Shelf with and without a board ----------
+  function boards(root) {
+    const { ctx, W, H } = setup(root, 260);
+    const Q = 20, STOCK = 30;
+    const want = [30, 2, 1, 3, 2, 0, 2, 1, 2, 4, 2, 1, 2, 0, 3, 2, 1, 2, 2, 1]; // shopper 0 = reseller
+    let t0 = 0;
+    loop((t) => {
+      const c = C(), w = W(); ctx.clearRect(0, 0, w, H);
+      const time = (t - t0); if (time > Q * 0.45 + 3) t0 = t;
+      const served = Math.min(Q, Math.floor(time / 0.45));
+      const half = w / 2;
+      [[0, 'No board', false], [half, 'Board: serves 2 per person', true]].forEach(([ox, title, board]) => {
+        let stock = STOCK, got = 0; const took = [];
+        for (let i = 0; i < served; i++) { let k = board ? Math.min(want[i], i === 0 ? 2 : want[i]) : want[i]; k = Math.min(k, stock); stock -= k; took.push(k); if (k > 0) got++; }
+        ctx.fillStyle = c.ink; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'left'; ctx.fillText(title, ox + 16, 22);
+        // shelf
+        for (let j = 0; j < STOCK; j++) { ctx.fillStyle = j < stock ? c.warm : c.line; ctx.fillRect(ox + 16 + (j % 15) * ((half - 40) / 15), 36 + Math.floor(j / 15) * 16, (half - 40) / 15 - 3, 12); }
+        // shoppers
+        for (let i = 0; i < Q; i++) {
+          const cx = ox + 26 + (i % 10) * ((half - 40) / 10), cy = 100 + Math.floor(i / 10) * 44;
+          ctx.fillStyle = i >= served ? c.line : took[i] > 0 ? (i === 0 && !board ? c.red : c.green) : c.muted;
+          ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 7); ctx.fill();
+          if (i < served) { ctx.fillStyle = c.ink; ctx.font = '11px system-ui'; ctx.textAlign = 'center'; ctx.fillText(took[i], cx, cy + 24); }
+        }
+        ctx.textAlign = 'left'; ctx.font = '13px system-ui'; ctx.fillStyle = c.ink;
+        ctx.fillText(`${got} of ${served} shoppers got some`, ox + 16, 210);
+        if (!board && served > 0) { ctx.fillStyle = c.red; ctx.fillText('first in line takes all 30 to resell', ox + 16, 230); }
+        if (board && served > 0) { ctx.fillStyle = c.green; ctx.fillText('some take 3 or 4, some none: fine', ox + 16, 230); }
+      });
+    });
+    el('div', 'Same shelf, same queue. Without a board, the cheap price benefits one reseller. With a soft board, it reaches almost everyone.', root).className = 'cap';
+  }
+
+  // ---------- 11. Engel's law: cheaper food helps the poorest most ----------
+  function engel(root) {
+    const { ctx, W, H } = setup(root, 220);
+    const ctr = el('div', '', root); ctr.className = 'controls';
+    const sl = el('label', 'food becomes cheaper by <input type="range" min="0" max="100" value="50"><b></b>', ctr).querySelector('input');
+    const hh = [['Household A, high income', 0.12], ['Household B, low income', 0.45]];
+    loop(() => {
+      ctr.querySelector('b').textContent = ' ' + sl.value + '%';
+      const c = C(), w = W(); ctx.clearRect(0, 0, w, H); const cut = sl.value / 100, bw = w - 40;
+      hh.forEach(([n, f], i) => {
+        const y = 20 + i * 95; ctx.fillStyle = c.ink; ctx.font = '13px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText(n + `: food is ${Math.round(f * 100)}% of income`, 20, y);
+        const food = f * (1 - cut), freed = f * cut;
+        ctx.fillStyle = c.green; ctx.fillRect(20, y + 10, bw * food, 26);
+        ctx.fillStyle = c.warm; ctx.fillRect(20 + bw * food, y + 10, bw * freed, 26);
+        ctx.fillStyle = c.line; ctx.fillRect(20 + bw * f, y + 10, bw * (1 - f), 26);
+        ctx.fillStyle = c.ink; ctx.fillText(`income freed: ${(freed * 100).toFixed(0)}%`, 20, y + 56);
+      });
+      ctx.fillStyle = c.muted; ctx.font = '12px system-ui';
+      ctx.fillText('green = still spent on food · orange = income freed · grey = everything else', 20, H - 8);
+    });
+    el('div', 'Engel’s law: the poorer the household, the bigger the share spent on food, so cheaper food lifts the poorest most. (Illustrative shares.)', root).className = 'cap';
+  }
+
+  const reg = { breath, arrival, rockets, rupee, serves, loop: loopViz, ladder, refund, detach, boards, engel };
   document.querySelectorAll('.viz[data-viz]').forEach((e) => { const f = reg[e.dataset.viz]; if (f) f(e); });
 })();

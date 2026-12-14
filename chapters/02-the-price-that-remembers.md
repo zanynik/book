@@ -21,7 +21,7 @@ This is not a theory about villains. Nobody in the chain is doing anything unusu
 
 <div class="viz" data-viz="rupee"></div>
 
-In India, a study for the Reserve Bank found that onion farmers received roughly a third of the rupee the consumer paid; tomato and potato farmers similar. Studies in Europe — including research on German supermarkets — keep finding the same shape: a large and growing share of the final price is captured in the middle of the chain, especially during and after price spikes. *(Sources to be verified and cited precisely in the final edition.)*
+In India, a 2024 working paper published by the Reserve Bank of India found that farmers receive only about **36%** of the rupee a consumer pays for onions, **33%** for tomatoes and **37%** for potatoes; wholesalers and retailers take the rest.<sup>1</sup> Studies in Europe, including research on German supermarkets, keep finding the same shape: a large share of the final price is captured in the middle of the chain, especially during and after price spikes. *(European source to be added.)*
 
 ## How a zero-profit store sets a price
 

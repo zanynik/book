@@ -1,6 +1,6 @@
-# Questions for you (round 3)
+# Questions for you (round 4)
 
-1. **The first volunteers.** In the early store, does a volunteer get anything back — free groceries, nothing, just the lower prices everyone gets?
-2. **Land.** When a farm "joins" the network, what happens to it — donated, bought with gifts, or does the farmer keep it and just sell at cost?
-3. **Day one in Munich.** Picture the first store: how big, what's on the shelves, who's at the till?
-4. **After food, what?** Which product or service should be the second to go zero-profit, and why?
+1. **The first customer.** Imagine the Munich store's first week. Who walks in, and what do they say when they see the price list?
+2. **Suppliers.** Will wholesalers happily sell to a store that undercuts everyone? What if they refuse?
+3. **The ending.** The traveller goes home. Does the book end with them opening a store, or with something quieter?
+4. **The title.** "Zero Profit" for now. Does another title come to mind?
