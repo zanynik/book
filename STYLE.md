@@ -11,3 +11,10 @@
 - **Facts:** every number gets a source before publication. Unverified ones are marked *(to verify)*.
 - **Reader:** anyone who believes money is the only possible system — especially the sceptic,
   and the person who is angry at the world.
+- **Scope:** this is a book about transforming the *economy* — how goods are priced, shared and
+  produced — not about founding a state or redesigning governance. How an organisation inside the
+  village runs itself (a clinic, a farm, a workshop) is left to that organisation: company,
+  worker co-op, whatever works. The village is an illustration of where the economic
+  transformation leads, not a political blueprint.
+- **Tone toward today's world:** respectful. Much of what exists is good — the price mechanism
+  above all. The book refines and reshapes good ideas; it does not tear everything down.

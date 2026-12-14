@@ -40,3 +40,9 @@ It starts with a very small, very practical idea: a grocery store that makes **z
 That store is the first breath. The rest of this book is about where it leads: to a village where nothing has a price, where nobody is told what to do, and where — to the surprise of every visitor — everything works.
 
 Not because people became saints. Because they learned to look.
+
+## What this book is — and is not
+
+This is a book about the economy: how we price, share and produce the things we need to live. It is not a plan for a new country or a new government. The village you will visit is not a political blueprint; it is a picture of where one economic change leads if you follow it far enough.
+
+Nor is it a book against the world as it is. A great deal of what humans have built is wonderful — the price mechanism above all, which we will treat with real respect. The project is not to tear those things down. It is to take a good idea and refine it, the way a meditator does not throw away the breath, but learns to see it more clearly.

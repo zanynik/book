@@ -5,7 +5,7 @@ kind: essay
 
 # Chapter 6 — The First Store
 
-As far as I know, no store exactly like the one in the last chapter exists yet. I am trying to start the first one — in Munich or in Hyderabad. This chapter is the plan: what the store is, what it is not, and where it borrows from institutions that already work.
+As far as I know, no store exactly like the one in the last chapter exists yet. I am trying to start the first one — in Munich, where I live, and in Hyderabad, where I was born and where my parents live. Why me? Because nobody else is doing it. This chapter is the plan: what the store is, what it is not, and where it borrows from institutions that already work.
 
 ## What it is not
 

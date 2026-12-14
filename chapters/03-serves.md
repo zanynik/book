@@ -51,10 +51,23 @@ Most people, most days, won't think about it much. They'll just take what the bo
 
 But the baseline has shifted. The default question in the shop is no longer *can I afford this?* It is *is there enough of this for all of us?* The ethic is baked into the arithmetic: **for all.** The first number on every board — before anyone takes anything — is a guess at what it would take for *everyone* to have enough. Then reality, and appetite, move it around.
 
+## Things that can't be cut
+
+What about things that can't be divided — a house by the river, a surgeon's hour?
+
+The reason we ever need to divide anything is that more people want it than there is of it. A house cannot be cut into pieces, but it can be cut into **time**. If many families want the house by the river, its board might read:
+
+> **River house — serves 1 month per family · 14 families waiting**
+
+You apply, you join the line, you get your month, you pass it on. The waiting list is itself information, exactly like a price: a long line says *build more houses by the river*, and that need goes up on the job board.
+
+A surgeon's hour is different, because it cannot even be cut into fair slices; someone has to decide who goes first. That decision belongs to the people who run the clinic, the same way it does in any hospital today. The village does not try to redesign how a clinic organises itself — that is the clinic's job, and there is plenty of good knowledge about how to run one well.
+
+What changes is the one thing that should never have been in the room: money. Today, a wealthy patient with a non-urgent operation can be seen before a poor patient whose life depends on it. In the village, the clinic only has one question left to ask: *who needs this most?* It will not always answer perfectly. But it will be answering the right question.
+
 ## Open questions
 
 - Is "serves" the right word? Other candidates: *share*, *enough*, *fair share*, *for each*.
 - How often should a board update — daily, weekly, live?
-- What about things that can't be divided — a house, a boat, a doctor's hour?
 
 These are the questions the village had to answer. We will see how they did.

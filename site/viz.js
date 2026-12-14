@@ -283,6 +283,35 @@
     el('div', 'Membership costs one cent, charged on the first purchase. The store keeps nothing. (Illustrative numbers.)', root).className = 'cap';
   }
 
-  const reg = { breath, arrival, rockets, rupee, serves, loop: loopViz, ladder, refund };
+  // ---------- 9. Detaching from the curve ----------
+  function detach(root) {
+    const { ctx, W, H } = setup(root, 290);
+    const N = 200, mkt = [], zp = []; let s = 11; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+    let m = 60;
+    for (let i = 0; i < N; i++) {
+      m += (rnd() - 0.48) * 3 + (i % 60 === 40 ? 18 : 0); m += (60 + i * 0.12 - m) * 0.04; mkt.push(m * 1.2);
+      const vol = Math.min(1, i / 160), integ = 1 / (1 + Math.exp(-(i - 120) / 14));
+      zp.push(Math.max(0, m * (1 - 0.35 * vol) * (1 - integ)));
+    }
+    let k = 0;
+    loop(() => {
+      k = (k + 0.8) % (N + 150); const n = Math.floor(Math.min(k, N));
+      const c = C(), w = W(); ctx.clearRect(0, 0, w, H);
+      const x = (i) => 40 + i * (w - 60) / (N - 1), y = (v) => H - 40 - v * (H - 80) / 140;
+      ctx.strokeStyle = c.line; ctx.beginPath(); ctx.moveTo(40, 20); ctx.lineTo(40, H - 40); ctx.lineTo(w - 10, H - 40); ctx.stroke();
+      ctx.font = '12px system-ui'; ctx.fillStyle = c.muted; ctx.textAlign = 'left'; ctx.fillText('years →', w - 60, H - 22);
+      const draw = (a, col) => { ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i < n; i++) i ? ctx.lineTo(x(i), y(a[i])) : ctx.moveTo(x(i), y(a[i])); ctx.stroke(); };
+      ctx.fillStyle = c.green + '22'; ctx.beginPath(); for (let i = 0; i < n; i++) i ? ctx.lineTo(x(i), y(mkt[i])) : ctx.moveTo(x(i), y(mkt[i])); for (let i = n - 1; i >= 0; i--) ctx.lineTo(x(i), y(zp[i])); ctx.fill();
+      draw(mkt, c.red); draw(zp, c.green);
+      const marks = [[10, 'store opens'], [60, 'volunteers'], [105, 'warehouse + farms'], [150, 'own fields']];
+      marks.forEach(([i, t]) => { if (i < n) { ctx.fillStyle = c.muted; ctx.fillRect(x(i), H - 44, 1, 8); ctx.textAlign = 'center'; ctx.fillText(t, x(i), H - 24); } });
+      ctx.textAlign = 'left'; ctx.fillStyle = c.red; ctx.fillText('market price (supply & demand + margin)', 50, 24);
+      ctx.fillStyle = c.green; ctx.fillText('zero-profit network price', 50, 42);
+      if (n > 175) { ctx.fillStyle = '#2e3b33'; const bx = x(178) - 70; ctx.fillRect(bx, y(0) - 60, 120, 46); ctx.fillStyle = '#f3efe4'; ctx.font = '12px "Courier New",monospace'; ctx.textAlign = 'center'; ctx.fillText('price gone →', bx + 60, y(0) - 42); ctx.fillText('serves 5 / person', bx + 60, y(0) - 24); }
+    });
+    el('div', 'Same market at the start. Then every volunteer and every rung of integration pulls the network’s price away from the supply-and-demand line — until there is no price left, only a board. (Illustrative.)', root).className = 'cap';
+  }
+
+  const reg = { breath, arrival, rockets, rupee, serves, loop: loopViz, ladder, refund, detach };
   document.querySelectorAll('.viz[data-viz]').forEach((e) => { const f = reg[e.dataset.viz]; if (f) f(e); });
 })();
