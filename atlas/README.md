@@ -8,6 +8,7 @@ A star map of every idea and project I have, fed by a journal.
 ## How it works
 
 - Ideas are stars, grouped by category and coloured by where they stand: spark, exploring, building, done, parked, or tested and found not feasible.
+- A big project holds its artifacts. The Moneyless World, for example, holds this book, the film and its script, short clips, a game, a shop, podcasts and essays. They show together in one band on the map.
 - Each journal entry is linked to ideas as progress, a learning, a dead end or a note. The dots under each star are that path.
 - "Have I been here before?" checks a new thought against everything recorded, so tested paths are not walked twice.
 

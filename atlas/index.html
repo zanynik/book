@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Idea atlas</title>
-<meta name="claude:search" content="A personal idea atlas: a star map of every idea and project you have, fed by a journal. You write or speak a journal entry, and Claude links it to existing ideas as progress, a learning or a dead end, suggests new ideas, and warns when you are retracing a path you already tested. Looks like a night-sky constellation chart above a clean white journal, like a second brain or idea tracker.">
+<meta name="claude:search" content="A personal idea atlas: a star map of every idea and project you have, fed by a journal, where big projects hold their artifacts such as books, films, games and shops. You write or speak a journal entry, and Claude links it to existing ideas as progress, a learning or a dead end, suggests new ideas, and warns when you are retracing a path you already tested. Looks like a night-sky constellation chart above a clean white journal, like a second brain or idea tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -43,6 +43,11 @@ button{cursor:pointer}
 .trail i{width:7px;height:7px;border-radius:50%;background:var(--building)}
 .trail i.learning{background:var(--exploring)}.trail i.dead-end{background:none;border:1.5px solid var(--dead)}.trail i.note{background:#6e6a92;width:5px;height:5px;margin-top:1px}
 .dim{opacity:.25}
+.hub{grid-column:1/-1;border-color:#4a4290;background:#221d47}
+.hubhead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;border-bottom:1px solid #3a3466;padding-bottom:8px;margin-bottom:8px}
+.hubhead .star{width:auto;flex:1 1 260px}.hubhead .star b{font:600 20px/1.2 Sora,Inter,sans-serif}
+.hubhead small{color:#a7a2cf;font-size:13px}
+.kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:2px 12px}
 .empty{grid-column:1/-1;border:1px dashed #3a3466;border-radius:16px;padding:28px;text-align:center;color:#c9c5ee}
 .empty button{margin-top:12px}
 
@@ -155,6 +160,8 @@ const toast = m => { $('toast').textContent = m; clearTimeout(toast.t); toast.t 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const fmt = ms => new Date(ms).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'});
 const ideaById = id => ideas.find(i => i.id === id);
+const parentOf = i => i.parent && i.parent !== i.id ? ideaById(i.parent) : null;
+const kids = id => ideas.filter(i => i.parent === id && i.id !== id);
 const entriesFor = id => entries.filter(e => (e.links || []).some(l => l.id === id));
 
 $('legend').innerHTML = STATUS.map(s => `<span><i class="dot" style="background:var(${s[2]})"></i>${s[1]}</span>`).join('') +
@@ -170,20 +177,27 @@ function drawMap() {
     $('sum').textContent = 'Every idea you have, and every step you take on it.';
     return;
   }
+  const star = (i, typeLabel) => {
+    const es = entriesFor(i.id), s = STAT[i.status] || STAT.spark;
+    const size = Math.min(8 + es.length * 1.5, 20);
+    const hit = !q || (i.title + ' ' + (i.summary || '') + ' ' + (i.kind || '')).toLowerCase().includes(q);
+    const trail = es.slice().reverse().slice(-24).map(e => `<i class="${esc((e.links.find(l => l.id === i.id) || {}).type || 'note')}"></i>`).join('');
+    return `<button class="star${sel === i.id ? ' sel' : ''}${hit ? '' : ' dim'}" data-id="${esc(i.id)}">
+      <span class="core" style="width:${size}px;height:${size}px;background:var(${s[2]});color:var(${s[2]})"></span>
+      <span><b>${esc(i.title)}</b><span class="meta">${typeLabel ? esc(i.kind || 'Idea') + ' · ' : ''}${s[1]} · ${es.length} ${es.length === 1 ? 'entry' : 'entries'}</span><span class="trail">${trail}</span></span></button>`;
+  };
+  const byNew = (a, b) => (b.updated || 0) - (a.updated || 0);
+  const tops = ideas.filter(i => !parentOf(i));
+  const hubs = tops.filter(i => kids(i.id).length).sort((a, b) => kids(b.id).length - kids(a.id).length);
   const groups = {};
-  for (const i of ideas) (groups[i.kind || 'Unsorted'] ||= []).push(i);
+  for (const i of tops) if (!hubs.includes(i)) (groups[i.kind || 'Unsorted'] ||= []).push(i);
   const kinds = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length);
-  m.innerHTML = kinds.map(k => {
-    const list = groups[k].sort((a, b) => (b.updated || 0) - (a.updated || 0));
-    return `<div class="cl"><h3>${esc(k)} <small>${list.length}</small></h3>` + list.map(i => {
-      const es = entriesFor(i.id), s = STAT[i.status] || STAT.spark;
-      const size = Math.min(8 + es.length * 1.5, 20);
-      const hit = !q || (i.title + ' ' + (i.summary || '') + ' ' + k).toLowerCase().includes(q);
-      const trail = es.slice().reverse().slice(-24).map(e => `<i class="${esc((e.links.find(l => l.id === i.id) || {}).type || 'note')}"></i>`).join('');
-      return `<button class="star${sel === i.id ? ' sel' : ''}${hit ? '' : ' dim'}" data-id="${esc(i.id)}">
-        <span class="core" style="width:${size}px;height:${size}px;background:var(${s[2]});color:var(${s[2]})"></span>
-        <span><b>${esc(i.title)}</b><span class="meta">${s[1]} · ${es.length} ${es.length === 1 ? 'entry' : 'entries'}</span><span class="trail">${trail}</span></span></button>`;
-    }).join('') + '</div>';
+  m.innerHTML = hubs.map(h => {
+    const ks = kids(h.id).sort((a, b) => (a.kind || '').localeCompare(b.kind || '') || byNew(a, b));
+    return `<div class="cl hub"><div class="hubhead">${star(h)}<small>Project · ${ks.length} artifacts and ideas</small></div><div class="kids">${ks.map(k => star(k, true)).join('')}</div></div>`;
+  }).join('') + kinds.map(k => {
+    const list = groups[k].sort(byNew);
+    return `<div class="cl"><h3>${esc(k)} <small>${list.length}</small></h3>` + list.map(i => star(i)).join('') + '</div>';
   }).join('');
   const dead = ideas.filter(i => i.status === 'dead-end').length, active = ideas.filter(i => ['exploring','building'].includes(i.status)).length;
   $('sum').textContent = `${ideas.length} ideas · ${active} in motion · ${dead} tested and set aside · ${entries.length} journal entries`;
@@ -204,16 +218,19 @@ function openIdea(id) {
   const d = $('drawer'); d.hidden = false;
   d.innerHTML = `<div class="dh"><h2 style="font-size:22px">${esc(i.title)}</h2><button class="x" id="dx" aria-label="Close">×</button></div>
     <label for="dt">Title</label><input id="dt" value="${esc(i.title)}">
-    <label for="dk">Category (book, film, app, research, life…)</label><input id="dk" value="${esc(i.kind || '')}" list="kinds">
+    <label for="dk">Kind (book, film, game, app, shop, podcast, research, life…)</label><input id="dk" value="${esc(i.kind || '')}" list="kinds">
     <datalist id="kinds">${[...new Set(ideas.map(x => x.kind).filter(Boolean))].map(k => `<option value="${esc(k)}">`).join('')}</datalist>
+    <label for="dp">Part of a bigger project</label><select id="dp"><option value="">Nothing, it stands on its own</option>${ideas.filter(x => x.id !== id && !parentOf(x) && !kids(id).length).sort((a, b) => a.title.localeCompare(b.title)).map(x => `<option value="${esc(x.id)}"${x.id === i.parent ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}</select>
     <label for="ds">Where it stands</label><select id="ds">${STATUS.map(s => `<option value="${s[0]}"${s[0] === i.status ? ' selected' : ''}>${s[1]}</option>`).join('')}</select>
     <label for="dm">What it is</label><textarea id="dm">${esc(i.summary || '')}</textarea>
+    ${kids(id).length ? `<label>Artifacts and ideas in this project</label><div class="chips" id="dkids">${kids(id).map(k => `<button class="chip" data-id="${esc(k.id)}">${esc(k.title)}</button>`).join('')}</div>` : ''}
     <div class="row"><button class="btn ghost" id="dsum">Summarise its path</button><button class="btn ghost" id="ddel">Delete idea</button></div>
     <div class="answer" id="dans"></div>
     <h3 style="margin-top:18px;font-size:16px">Path so far · ${es.length}</h3>
     <ul class="log">${es.map(e => { const l = e.links.find(x => x.id === id); return `<li><time>${fmt(e.at)}</time> <span class="tag ${esc(l.type)}">${esc(TYPES.find(t => t[0] === l.type)?.[1] || l.type)}</span><p>${esc(e.text)}</p></li>`; }).join('') || '<li class="hint">No entries linked yet.</li>'}</ul>`;
-  const upd = () => saveIdea({...i, title: $('dt').value.trim() || i.title, kind: $('dk').value.trim() || 'Unsorted', status: $('ds').value, summary: $('dm').value, updated: Date.now()}, true);
-  for (const f of ['dt','dk','ds','dm']) $(f).addEventListener('change', upd);
+  const upd = () => saveIdea({...i, title: $('dt').value.trim() || i.title, kind: $('dk').value.trim() || 'Unsorted', status: $('ds').value, parent: $('dp').value || null, summary: $('dm').value, updated: Date.now()}, true);
+  for (const f of ['dt','dk','ds','dm','dp']) $(f).addEventListener('change', upd);
+  $('dkids')?.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) openIdea(b.dataset.id); });
   $('dx').onclick = () => { d.hidden = true; sel = null; drawMap(); };
   $('ddel').onclick = e => {
     if (e.target.dataset.sure) { db?.doc('ideas/' + id).delete().catch(() => toast('Could not delete')); d.hidden = true; sel = null; }
@@ -243,7 +260,7 @@ $('addIdea').onclick = async () => {
 };
 
 // ---- Claude
-const ctx = () => JSON.stringify(ideas.map(i => ({id: i.id, title: i.title, category: i.kind, status: i.status, summary: (i.summary || '').slice(0, 300),
+const ctx = () => JSON.stringify(ideas.map(i => ({id: i.id, title: i.title, kind: i.kind, partOf: i.parent || undefined, status: i.status, summary: (i.summary || '').slice(0, 300),
   history: entriesFor(i.id).slice(0, 6).map(e => `[${e.links.find(l => l.id === i.id).type}] ${e.text.slice(0, 220)}`)})));
 
 $('check').onclick = async () => {
@@ -265,7 +282,7 @@ $('save').onclick = async () => {
   if (sample) {
     $('status').textContent = 'Mapping it onto your ideas…';
     try {
-      const r = await sample.json(`You maintain a map of a person's ideas and projects (apps, books, films, research, life plans, anything). They just wrote a journal entry. Decide how it fits.\n\nExisting ideas (JSON):\n${ctx()}\n\nJournal entry:\n${text}\n\nReturn JSON only, shaped:\n{"type":"progress|learning|dead-end|note","reflection":"1-3 plain sentences back to them. If they are repeating a path already tested or set aside, say so kindly and quote what they found. Note that a dead end is a real learning.","links":[{"id":"existing idea id","type":"progress|learning|dead-end|note","why":"few words"}],"newIdeas":[{"title":"short title","category":"short category like Book, Film, App, Research, Life, Business, Meta","summary":"one sentence","type":"progress|learning|dead-end|note"}],"statusChanges":[{"id":"existing idea id","status":"spark|exploring|building|shipped|parked|dead-end","why":"few words"}]}\nOnly link ideas the entry really touches. Suggest a new idea only if the entry contains a genuinely new one. Prefer existing categories. Only suggest a status change if the entry clearly shows it.`,
+      const r = await sample.json(`You maintain a map of a person's ideas and projects (apps, books, films, research, life plans, anything). They just wrote a journal entry. Decide how it fits.\n\nExisting ideas (JSON):\n${ctx()}\n\nJournal entry:\n${text}\n\nReturn JSON only, shaped:\n{"type":"progress|learning|dead-end|note","reflection":"1-3 plain sentences back to them. If they are repeating a path already tested or set aside, say so kindly and quote what they found. Note that a dead end is a real learning.","links":[{"id":"existing idea id","type":"progress|learning|dead-end|note","why":"few words"}],"newIdeas":[{"title":"short title","category":"short kind like Book, Film, Script, Game, Podcast, Shop, App, Research, Life, Meta","summary":"one sentence","partOf":"id of an existing bigger project this is an artifact or part of, or empty","type":"progress|learning|dead-end|note"}],"statusChanges":[{"id":"existing idea id","status":"spark|exploring|building|shipped|parked|dead-end","why":"few words"}]}\nOnly link ideas the entry really touches. Suggest a new idea only if the entry contains a genuinely new one. Prefer existing kinds. Big projects (ideas with partOf children) collect artifacts such as books, films, scripts, games, podcasts and shops: set partOf when a new idea belongs to one. Only suggest a status change if the entry clearly shows it.`,
         {modelTier: 'default'});
       if (r && typeof r === 'object') s = {...s, ...r};
     } catch (err) { toast(err.code === 'rate_limited' ? 'Claude is busy; link it yourself' : 'Claude unavailable; link it yourself'); }
@@ -286,7 +303,7 @@ function drawReview() {
     <div class="sec"><div class="hint">What kind of step is this?</div><div class="seg" id="rtype">${TYPES.map(t => `<button data-t="${t[0]}" class="${p.type === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div></div>
     <div class="sec"><div class="hint">Linked ideas (tap to change)</div><div class="chips" id="rlinks">${ideas.map(i => `<button class="chip${p.links.has(i.id) ? ' on' : ''}" data-id="${esc(i.id)}" title="${esc(p.links.get(i.id)?.why || '')}">${esc(i.title)}</button>`).join('') || '<span class="hint">No ideas yet.</span>'}</div></div>
     ${p.statusChanges.length ? `<div class="sec"><div class="hint">Suggested status changes</div>${p.statusChanges.map((c, k) => `<label class="newi"><input type="checkbox" data-sc="${k}"${c.on ? ' checked' : ''}><span><b>${esc(ideaById(c.id).title)}</b> → ${esc(STAT[c.status][1])}<br><span class="why">${esc(c.why || '')}</span></span></label>`).join('')}</div>` : ''}
-    <div class="sec"><div class="hint">New ideas to add to the map</div>${p.newIdeas.map((n, k) => `<label class="newi"><input type="checkbox" data-ni="${k}"${n.on ? ' checked' : ''}><span><b>${esc(n.title)}</b> · ${esc(n.category || 'Unsorted')}<br><span class="why">${esc(n.summary || '')}</span></span></label>`).join('')}
+    <div class="sec"><div class="hint">New ideas to add to the map</div>${p.newIdeas.map((n, k) => `<label class="newi"><input type="checkbox" data-ni="${k}"${n.on ? ' checked' : ''}><span><b>${esc(n.title)}</b> · ${esc(n.category || 'Unsorted')}${ideaById(n.partOf) ? ' · part of ' + esc(ideaById(n.partOf).title) : ''}<br><span class="why">${esc(n.summary || '')}</span></span></label>`).join('')}
       <div class="row"><input id="rnew" placeholder="Add a new idea by title" style="flex:1;min-width:180px;border:1.5px solid var(--line);border-radius:10px;padding:10px;min-height:44px;font-size:16px;background:var(--bg)"><button class="btn ghost" id="rnewb">Add</button></div></div>
     <div class="row"><button class="btn acc" id="rok">Save entry</button><button class="btn ghost" id="rno">Cancel</button></div></div>`;
   $('rtype').onclick = e => { const b = e.target.closest('button'); if (b) { p.type = b.dataset.t; drawReview(); } };
@@ -309,7 +326,7 @@ async function commit() {
     }
     for (const n of p.newIdeas.filter(n => n.on)) {
       const id = uid();
-      await db.doc('ideas/' + id).set({id, title: String(n.title).slice(0, 120), kind: String(n.category || 'Unsorted').slice(0, 40), status: p.type === 'dead-end' ? 'dead-end' : 'spark', summary: String(n.summary || ''), created: now, updated: now});
+      await db.doc('ideas/' + id).set({id, title: String(n.title).slice(0, 120), kind: String(n.category || 'Unsorted').slice(0, 40), status: p.type === 'dead-end' ? 'dead-end' : 'spark', summary: String(n.summary || ''), parent: ideaById(n.partOf) && !parentOf(ideaById(n.partOf)) ? n.partOf : null, created: now, updated: now});
       links.push({id, type: TYPES.some(t => t[0] === n.type) ? n.type : p.type});
     }
     for (const c of p.statusChanges.filter(c => c.on)) { const i = ideaById(c.id); if (i) await db.doc('ideas/' + c.id).set({...i, status: c.status, updated: now}); }
