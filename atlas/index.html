@@ -91,6 +91,7 @@ h2{font-size:24px;margin-bottom:10px}
 .drawer label{display:block;font-size:13px;color:var(--mute);margin-top:12px}
 .drawer input,.drawer select,.drawer textarea{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;min-height:44px;font-size:16px}
 .drawer textarea{min-height:90px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.links a{color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:8px 12px;font-size:14px;text-decoration:none;min-height:40px}
 .dh{display:flex;justify-content:space-between;gap:10px;align-items:start}
 .x{background:none;border:0;font-size:26px;line-height:1;min-width:44px;min-height:44px}
 @media(max-width:900px){.drawer{position:fixed;inset:auto 0 0 0;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;z-index:5;box-shadow:0 -10px 40px #0006}}
@@ -161,6 +162,9 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const fmt = ms => new Date(ms).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'});
 const ideaById = id => ideas.find(i => i.id === id);
 const parentOf = i => i.parent && i.parent !== i.id ? ideaById(i.parent) : null;
+const safeLinks = i => (Array.isArray(i.links) ? i.links : []).filter(l => l && /^https:\/\//.test(l.url || ''));
+const linkText = i => safeLinks(i).map(l => (l.label ? l.label + ' | ' : '') + l.url).join('\n');
+const parseLinks = t => t.split('\n').map(x => x.trim()).filter(Boolean).map(x => { const [a, b] = x.includes('|') ? x.split('|').map(y => y.trim()) : ['', x]; return {label: a, url: b}; }).filter(l => /^https:\/\//.test(l.url));
 const kids = id => ideas.filter(i => i.parent === id && i.id !== id);
 const entriesFor = id => entries.filter(e => (e.links || []).some(l => l.id === id));
 
@@ -184,7 +188,7 @@ function drawMap() {
     const trail = es.slice().reverse().slice(-24).map(e => `<i class="${esc((e.links.find(l => l.id === i.id) || {}).type || 'note')}"></i>`).join('');
     return `<button class="star${sel === i.id ? ' sel' : ''}${hit ? '' : ' dim'}" data-id="${esc(i.id)}">
       <span class="core" style="width:${size}px;height:${size}px;background:var(${s[2]});color:var(${s[2]})"></span>
-      <span><b>${esc(i.title)}</b><span class="meta">${typeLabel ? esc(i.kind || 'Idea') + ' · ' : ''}${s[1]} · ${es.length} ${es.length === 1 ? 'entry' : 'entries'}</span><span class="trail">${trail}</span></span></button>`;
+      <span><b>${esc(i.title)}</b><span class="meta">${typeLabel ? esc(i.kind || 'Idea') + ' · ' : ''}${s[1]} · ${es.length} ${es.length === 1 ? 'entry' : 'entries'}${safeLinks(i).length ? ' · ↗' : ''}</span><span class="trail">${trail}</span></span></button>`;
   };
   const byNew = (a, b) => (b.updated || 0) - (a.updated || 0);
   const tops = ideas.filter(i => !parentOf(i));
@@ -223,13 +227,15 @@ function openIdea(id) {
     <label for="dp">Part of a bigger project</label><select id="dp"><option value="">Nothing, it stands on its own</option>${ideas.filter(x => x.id !== id && !parentOf(x) && !kids(id).length).sort((a, b) => a.title.localeCompare(b.title)).map(x => `<option value="${esc(x.id)}"${x.id === i.parent ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}</select>
     <label for="ds">Where it stands</label><select id="ds">${STATUS.map(s => `<option value="${s[0]}"${s[0] === i.status ? ' selected' : ''}>${s[1]}</option>`).join('')}</select>
     <label for="dm">What it is</label><textarea id="dm">${esc(i.summary || '')}</textarea>
+    ${safeLinks(i).length ? `<div class="links">${safeLinks(i).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || l.url.replace(/^https:\/\//, ''))} ↗</a>`).join('')}</div>` : ''}
+    <label for="dl">Links: repo, website… one per line, as “Label | https://…”</label><textarea id="dl" style="min-height:64px">${esc(linkText(i))}</textarea>
     ${kids(id).length ? `<label>Artifacts and ideas in this project</label><div class="chips" id="dkids">${kids(id).map(k => `<button class="chip" data-id="${esc(k.id)}">${esc(k.title)}</button>`).join('')}</div>` : ''}
     <div class="row"><button class="btn ghost" id="dsum">Summarise its path</button><button class="btn ghost" id="ddel">Delete idea</button></div>
     <div class="answer" id="dans"></div>
     <h3 style="margin-top:18px;font-size:16px">Path so far · ${es.length}</h3>
     <ul class="log">${es.map(e => { const l = e.links.find(x => x.id === id); return `<li><time>${fmt(e.at)}</time> <span class="tag ${esc(l.type)}">${esc(TYPES.find(t => t[0] === l.type)?.[1] || l.type)}</span><p>${esc(e.text)}</p></li>`; }).join('') || '<li class="hint">No entries linked yet.</li>'}</ul>`;
-  const upd = () => saveIdea({...i, title: $('dt').value.trim() || i.title, kind: $('dk').value.trim() || 'Unsorted', status: $('ds').value, parent: $('dp').value || null, summary: $('dm').value, updated: Date.now()}, true);
-  for (const f of ['dt','dk','ds','dm','dp']) $(f).addEventListener('change', upd);
+  const upd = () => saveIdea({...i, title: $('dt').value.trim() || i.title, kind: $('dk').value.trim() || 'Unsorted', status: $('ds').value, parent: $('dp').value || null, summary: $('dm').value, links: parseLinks($('dl').value), updated: Date.now()}, true);
+  for (const f of ['dt','dk','ds','dm','dp','dl']) $(f).addEventListener('change', upd);
   $('dkids')?.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) openIdea(b.dataset.id); });
   $('dx').onclick = () => { d.hidden = true; sel = null; drawMap(); };
   $('ddel').onclick = e => {
