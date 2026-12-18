@@ -25,3 +25,4 @@ nav.pager{display:flex;justify-content:space-between;margin-top:4rem;font:15px s
 .note h3{margin:0 0 .5rem;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 table{border-collapse:collapse;width:100%;font:15px/1.4 system-ui,sans-serif;margin:1.5rem 0}
 th,td{border-bottom:1px solid var(--line);padding:.5rem .4rem;text-align:left;vertical-align:top}
+.atlas{text-align:center;font:14px/1.5 system-ui,sans-serif;color:var(--muted);margin:1.5rem 0}

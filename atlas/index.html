@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idea atlas</title>
+<meta name="claude:search" content="A personal idea atlas: a star map of every idea and project you have, fed by a journal. You write or speak a journal entry, and Claude links it to existing ideas as progress, a learning or a dead end, suggests new ideas, and warns when you are retracing a path you already tested. Looks like a night-sky constellation chart above a clean white journal, like a second brain or idea tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0d1c);--ink:light-dark(#15131f,#ecebf5);--mute:light-dark(#5d5a6e,#a7a4bd);--line:light-dark(#e4e2ec,#2a2740);--card:light-dark(#f6f5fa,#18152a);--sky:#14112a;--sky2:#1d1938;--star:#f3f1ff;--acc:#ff5b4a;
+--spark:#ffd84d;--exploring:#5ad1ff;--building:#ff6b5b;--shipped:#b8f36b;--parked:#8c88ab;--dead:#c77dff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* sky */
+.sky{background:var(--sky);color:var(--star);padding:22px 0 30px;background-image:radial-gradient(1px 1px at 12% 20%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 70% 12%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 40% 80%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 88% 60%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 25% 55%,#fff4 50%,transparent 51%)}
+.top{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.top h1{font-size:clamp(32px,5vw,48px);color:#fff}
+.top p{margin:6px 0 0;color:#bdb8e0;max-width:60ch}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.tools input{background:var(--sky2);border:1px solid #3a3466;border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;color:#fff;width:220px}
+.tools button{background:transparent;border:1px solid #3a3466;color:#fff;border-radius:10px;padding:0 14px;min-height:44px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#bdb8e0;margin:0 0 16px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;min-height:38vh}
+.cl{background:var(--sky2);border:1px solid #2e2955;border-radius:16px;padding:14px 14px 10px}
+.cl h3{font-size:15px;color:#d9d5ff;display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.cl h3 small{font:500 13px Inter,sans-serif;color:#8e89b8}
+.star{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:8px 6px;color:#fff;min-height:44px}
+.star:hover,.star.sel{background:#2b2650}
+.star .core{border-radius:50%;flex:none;margin-top:4px;box-shadow:0 0 12px currentColor}
+.star b{font-weight:600;display:block;line-height:1.25}
+.star .meta{font-size:13px;color:#a7a2cf}
+.trail{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px}
+.trail i{width:7px;height:7px;border-radius:50%;background:var(--building)}
+.trail i.learning{background:var(--exploring)}.trail i.dead-end{background:none;border:1.5px solid var(--dead)}.trail i.note{background:#6e6a92;width:5px;height:5px;margin-top:1px}
+.dim{opacity:.25}
+.empty{grid-column:1/-1;border:1px dashed #3a3466;border-radius:16px;padding:28px;text-align:center;color:#c9c5ee}
+.empty button{margin-top:12px}
+
+/* lower */
+main.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;padding-top:28px;padding-bottom:60px}
+@media(max-width:900px){main.wrap{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:24px;margin-bottom:10px}
+.compose textarea{width:100%;min-height:150px;border:1.5px solid var(--line);border-radius:14px;padding:14px;font-size:16px;background:var(--bg);resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.btn{border:0;border-radius:10px;padding:0 16px;min-height:44px;font-weight:600;background:var(--ink);color:var(--bg)}
+.btn.acc{background:var(--acc);color:#fff}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn[disabled]{opacity:.5;cursor:default}
+.mic.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.hint{font-size:13px;color:var(--mute)}
+.answer{margin-top:14px;background:var(--card);border-radius:14px;padding:14px 16px;white-space:pre-wrap}
+.answer:empty{display:none}
+.review{margin-top:16px;border:1.5px solid var(--acc);border-radius:14px;padding:16px}
+.review h3{font-size:17px;margin-bottom:6px}
+.review .sec{margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:40px;font-size:14px;display:inline-flex;align-items:center;gap:7px}
+.chip.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:0 12px;min-height:40px;font-size:14px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.newi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.newi input[type=checkbox]{width:20px;height:20px;margin-top:3px}
+.why{font-size:13px;color:var(--mute)}
+.log{list-style:none;margin:0;padding:0}
+.log li{padding:14px 0;border-top:1px solid var(--line)}
+.log time{font-size:13px;color:var(--mute)}
+.log p{margin:4px 0 6px;white-space:pre-wrap}
+.tag{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;margin:2px 4px 2px 0;background:var(--card)}
+.tag.dead-end{outline:1.5px solid var(--dead)}
+.refl{font-size:14px;color:var(--mute);border-left:3px solid var(--acc);padding-left:10px;margin-top:6px}
+
+/* drawer */
+.drawer{background:var(--card);border-radius:18px;padding:18px;position:sticky;top:16px;align-self:start}
+.drawer[hidden]{display:none}
+.drawer label{display:block;font-size:13px;color:var(--mute);margin-top:12px}
+.drawer input,.drawer select,.drawer textarea{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;min-height:44px;font-size:16px}
+.drawer textarea{min-height:90px}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.x{background:none;border:0;font-size:26px;line-height:1;min-width:44px;min-height:44px}
+@media(max-width:900px){.drawer{position:fixed;inset:auto 0 0 0;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;z-index:5;box-shadow:0 -10px 40px #0006}}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9}
+.toast:empty{display:none}
+</style>
+</head>
+<body>
+<section class="sky">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Idea atlas</h1>
+        <p id="sum">Every idea you have, and every step you take on it.</p>
+      </div>
+      <div class="tools">
+        <input id="filter" type="search" placeholder="Search ideas" aria-label="Search ideas">
+        <button id="addIdea">New idea</button>
+      </div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="map" id="map"><div class="empty">Loading your atlas…</div></div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div>
+    <section class="compose">
+      <h2>Journal</h2>
+      <p class="hint">Write or speak what's on your mind. Claude links it to your ideas: as progress, a learning, or a dead end you tested.</p>
+      <textarea id="entry" placeholder="Today I tried… / I had an idea about… / I found out that…"></textarea>
+      <div class="row">
+        <button class="btn acc" id="save">Save &amp; map it</button>
+        <button class="btn ghost" id="check">Have I been here before?</button>
+        <button class="btn ghost mic" id="mic" hidden>Speak</button>
+        <span class="hint" id="status"></span>
+      </div>
+      <div class="answer" id="answer" aria-live="polite"></div>
+      <div id="review"></div>
+    </section>
+    <section style="margin-top:34px">
+      <h2>History</h2>
+      <ul class="log" id="log"></ul>
+    </section>
+  </div>
+  <aside class="drawer" id="drawer" hidden></aside>
+</main>
+<div class="toast" id="toast"></div>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#entry,#filter').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+
+<script type="module">
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUS = [
+  ['spark','Spark','--spark'],['exploring','Exploring','--exploring'],['building','Building','--building'],
+  ['shipped','Done','--shipped'],['parked','Parked','--parked'],['dead-end','Tested: not feasible','--dead']];
+const STAT = Object.fromEntries(STATUS.map(s => [s[0], s]));
+const TYPES = [['progress','Progress'],['learning','Learning'],['dead-end','Dead end'],['note','Note']];
+const DRAFT = 'atlas-draft-ideas';
+
+let db = null, sample = null, dict = null;
+let ideas = [], entries = [], sel = null, pending = null, loaded = false;
+
+const toast = m => { $('toast').textContent = m; clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').textContent = '', 2600); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const fmt = ms => new Date(ms).toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'});
+const ideaById = id => ideas.find(i => i.id === id);
+const entriesFor = id => entries.filter(e => (e.links || []).some(l => l.id === id));
+
+$('legend').innerHTML = STATUS.map(s => `<span><i class="dot" style="background:var(${s[2]})"></i>${s[1]}</span>`).join('') +
+  '<span><i class="dot" style="background:var(--building);width:7px;height:7px"></i>progress</span><span><i class="dot" style="background:var(--exploring);width:7px;height:7px"></i>learning</span><span><i class="dot" style="border:1.5px solid var(--dead);width:7px;height:7px"></i>dead end</span>';
+
+function drawMap() {
+  const q = $('filter').value.trim().toLowerCase();
+  const m = $('map');
+  if (!loaded) return;
+  if (!ideas.length) {
+    m.innerHTML = `<div class="empty"><b>Your sky is empty.</b><br>Write a journal entry below and Claude will start placing your ideas. Or begin with the first idea of all: this map itself.<br><button class="btn acc" id="seed">Add “This atlas” as my first idea</button></div>`;
+    $('seed').onclick = () => saveIdea({id: uid(), title: 'This atlas (the map itself)', kind: 'Meta', status: 'building', summary: 'The tool I use to see all my ideas. How it looks and works is itself a project: I journal what I want changed, and it evolves.', created: Date.now(), updated: Date.now()});
+    $('sum').textContent = 'Every idea you have, and every step you take on it.';
+    return;
+  }
+  const groups = {};
+  for (const i of ideas) (groups[i.kind || 'Unsorted'] ||= []).push(i);
+  const kinds = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length);
+  m.innerHTML = kinds.map(k => {
+    const list = groups[k].sort((a, b) => (b.updated || 0) - (a.updated || 0));
+    return `<div class="cl"><h3>${esc(k)} <small>${list.length}</small></h3>` + list.map(i => {
+      const es = entriesFor(i.id), s = STAT[i.status] || STAT.spark;
+      const size = Math.min(8 + es.length * 1.5, 20);
+      const hit = !q || (i.title + ' ' + (i.summary || '') + ' ' + k).toLowerCase().includes(q);
+      const trail = es.slice().reverse().slice(-24).map(e => `<i class="${esc((e.links.find(l => l.id === i.id) || {}).type || 'note')}"></i>`).join('');
+      return `<button class="star${sel === i.id ? ' sel' : ''}${hit ? '' : ' dim'}" data-id="${esc(i.id)}">
+        <span class="core" style="width:${size}px;height:${size}px;background:var(${s[2]});color:var(${s[2]})"></span>
+        <span><b>${esc(i.title)}</b><span class="meta">${s[1]} · ${es.length} ${es.length === 1 ? 'entry' : 'entries'}</span><span class="trail">${trail}</span></span></button>`;
+    }).join('') + '</div>';
+  }).join('');
+  const dead = ideas.filter(i => i.status === 'dead-end').length, active = ideas.filter(i => ['exploring','building'].includes(i.status)).length;
+  $('sum').textContent = `${ideas.length} ideas · ${active} in motion · ${dead} tested and set aside · ${entries.length} journal entries`;
+}
+$('map').addEventListener('click', e => { const b = e.target.closest('.star'); if (b) openIdea(b.dataset.id); });
+$('filter').addEventListener('input', drawMap);
+
+function drawLog() {
+  $('log').innerHTML = entries.length ? entries.slice(0, 80).map(e => `<li><time>${fmt(e.at)}</time><p>${esc(e.text)}</p>
+    ${(e.links || []).map(l => { const i = ideaById(l.id); return i ? `<span class="tag ${esc(l.type)}">${esc(TYPES.find(t => t[0] === l.type)?.[1] || l.type)} · ${esc(i.title)}</span>` : ''; }).join('')}
+    ${e.reflection ? `<div class="refl">${esc(e.reflection)}</div>` : ''}</li>`).join('')
+    : '<li class="hint">Nothing yet. Your first entry will show here.</li>';
+}
+
+function openIdea(id) {
+  sel = id; const i = ideaById(id); if (!i) return;
+  const es = entriesFor(id);
+  const d = $('drawer'); d.hidden = false;
+  d.innerHTML = `<div class="dh"><h2 style="font-size:22px">${esc(i.title)}</h2><button class="x" id="dx" aria-label="Close">×</button></div>
+    <label for="dt">Title</label><input id="dt" value="${esc(i.title)}">
+    <label for="dk">Category (book, film, app, research, life…)</label><input id="dk" value="${esc(i.kind || '')}" list="kinds">
+    <datalist id="kinds">${[...new Set(ideas.map(x => x.kind).filter(Boolean))].map(k => `<option value="${esc(k)}">`).join('')}</datalist>
+    <label for="ds">Where it stands</label><select id="ds">${STATUS.map(s => `<option value="${s[0]}"${s[0] === i.status ? ' selected' : ''}>${s[1]}</option>`).join('')}</select>
+    <label for="dm">What it is</label><textarea id="dm">${esc(i.summary || '')}</textarea>
+    <div class="row"><button class="btn ghost" id="dsum">Summarise its path</button><button class="btn ghost" id="ddel">Delete idea</button></div>
+    <div class="answer" id="dans"></div>
+    <h3 style="margin-top:18px;font-size:16px">Path so far · ${es.length}</h3>
+    <ul class="log">${es.map(e => { const l = e.links.find(x => x.id === id); return `<li><time>${fmt(e.at)}</time> <span class="tag ${esc(l.type)}">${esc(TYPES.find(t => t[0] === l.type)?.[1] || l.type)}</span><p>${esc(e.text)}</p></li>`; }).join('') || '<li class="hint">No entries linked yet.</li>'}</ul>`;
+  const upd = () => saveIdea({...i, title: $('dt').value.trim() || i.title, kind: $('dk').value.trim() || 'Unsorted', status: $('ds').value, summary: $('dm').value, updated: Date.now()}, true);
+  for (const f of ['dt','dk','ds','dm']) $(f).addEventListener('change', upd);
+  $('dx').onclick = () => { d.hidden = true; sel = null; drawMap(); };
+  $('ddel').onclick = e => {
+    if (e.target.dataset.sure) { db?.doc('ideas/' + id).delete().catch(() => toast('Could not delete')); d.hidden = true; sel = null; }
+    else { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to delete'; }
+  };
+  $('dsum').hidden = !sample;
+  $('dsum').onclick = async () => {
+    $('dans').textContent = 'Thinking…';
+    try {
+      await sample(`You help a person reflect on one of their ideas. In plain, everyday words (no jargon, short), summarise the path of this idea: what has moved forward, what was learned, which routes were tested and found not to work, and one honest next step. Under 150 words.\n\nIdea: ${JSON.stringify({title: i.title, kind: i.kind, status: i.status, summary: i.summary})}\n\nJournal entries, oldest first:\n${es.slice().reverse().map(e => `- ${fmt(e.at)} [${e.links.find(x => x.id === id).type}] ${e.text}`).join('\n') || '(none)'}`,
+        {onText: ({text}) => $('dans').textContent = text});
+    } catch (err) { $('dans').textContent = err.code === 'rate_limited' ? 'Claude is busy, try again in a minute.' : 'Could not reach Claude.'; }
+  };
+  drawMap();
+  if (innerWidth <= 900) d.scrollTop = 0; else d.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+}
+
+async function saveIdea(i, quiet) {
+  if (!db) return toast('Saving is unavailable here');
+  try { await db.doc('ideas/' + i.id).set(i); if (!quiet) toast('Idea added'); } catch { toast('Could not save'); }
+}
+
+$('addIdea').onclick = async () => {
+  const id = uid();
+  await saveIdea({id, title: 'New idea', kind: 'Unsorted', status: 'spark', summary: '', created: Date.now(), updated: Date.now()});
+  setTimeout(() => { openIdea(id); $('dt')?.select(); }, 300);
+};
+
+// ---- Claude
+const ctx = () => JSON.stringify(ideas.map(i => ({id: i.id, title: i.title, category: i.kind, status: i.status, summary: (i.summary || '').slice(0, 300),
+  history: entriesFor(i.id).slice(0, 6).map(e => `[${e.links.find(l => l.id === i.id).type}] ${e.text.slice(0, 220)}`)})));
+
+$('check').onclick = async () => {
+  const text = $('entry').value.trim();
+  if (!text) return toast('Write the idea first');
+  if (!sample) return toast('Claude is not available in this view');
+  $('answer').textContent = 'Looking through your history…';
+  try {
+    await sample(`A person keeps a journal of their ideas and projects. They have a new thought and want to know honestly: is this new, is it progress on something existing, or have they already walked this path, perhaps tested it and found it not feasible? Answer in plain everyday words, short (under 140 words). Name the matching ideas by title, quote what they learned before if relevant, and end with one useful question or next step. If nothing matches, say it looks new.\n\nTheir ideas and history (JSON):\n${ctx()}\n\nNew thought:\n${text}`,
+      {onText: ({text}) => $('answer').textContent = text});
+  } catch (err) { $('answer').textContent = err.code === 'rate_limited' ? 'Claude is busy, try again in a minute.' : err.code === 'not_granted' ? 'Claude was not allowed for this page.' : 'Could not reach Claude.'; }
+};
+
+$('save').onclick = async () => {
+  const text = $('entry').value.trim();
+  if (!text) return toast('Write something first');
+  $('save').disabled = true; $('answer').textContent = '';
+  let s = {reflection: '', type: 'progress', links: [], newIdeas: [], statusChanges: []};
+  if (sample) {
+    $('status').textContent = 'Mapping it onto your ideas…';
+    try {
+      const r = await sample.json(`You maintain a map of a person's ideas and projects (apps, books, films, research, life plans, anything). They just wrote a journal entry. Decide how it fits.\n\nExisting ideas (JSON):\n${ctx()}\n\nJournal entry:\n${text}\n\nReturn JSON only, shaped:\n{"type":"progress|learning|dead-end|note","reflection":"1-3 plain sentences back to them. If they are repeating a path already tested or set aside, say so kindly and quote what they found. Note that a dead end is a real learning.","links":[{"id":"existing idea id","type":"progress|learning|dead-end|note","why":"few words"}],"newIdeas":[{"title":"short title","category":"short category like Book, Film, App, Research, Life, Business, Meta","summary":"one sentence","type":"progress|learning|dead-end|note"}],"statusChanges":[{"id":"existing idea id","status":"spark|exploring|building|shipped|parked|dead-end","why":"few words"}]}\nOnly link ideas the entry really touches. Suggest a new idea only if the entry contains a genuinely new one. Prefer existing categories. Only suggest a status change if the entry clearly shows it.`,
+        {modelTier: 'default'});
+      if (r && typeof r === 'object') s = {...s, ...r};
+    } catch (err) { toast(err.code === 'rate_limited' ? 'Claude is busy; link it yourself' : 'Claude unavailable; link it yourself'); }
+  }
+  $('status').textContent = ''; $('save').disabled = false;
+  pending = {text, type: TYPES.some(t => t[0] === s.type) ? s.type : 'progress', reflection: String(s.reflection || ''),
+    links: new Map((s.links || []).filter(l => ideaById(l.id)).map(l => [l.id, {type: l.type, why: l.why}])),
+    newIdeas: (s.newIdeas || []).map(n => ({...n, on: true})),
+    statusChanges: (s.statusChanges || []).filter(c => ideaById(c.id) && STAT[c.status]).map(c => ({...c, on: true}))};
+  drawReview();
+};
+
+function drawReview() {
+  const p = pending, r = $('review');
+  if (!p) { r.innerHTML = ''; return; }
+  r.innerHTML = `<div class="review"><h3>Check before saving</h3>
+    ${p.reflection ? `<div class="refl" style="font-size:15px;color:var(--ink)">${esc(p.reflection)}</div>` : ''}
+    <div class="sec"><div class="hint">What kind of step is this?</div><div class="seg" id="rtype">${TYPES.map(t => `<button data-t="${t[0]}" class="${p.type === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div></div>
+    <div class="sec"><div class="hint">Linked ideas (tap to change)</div><div class="chips" id="rlinks">${ideas.map(i => `<button class="chip${p.links.has(i.id) ? ' on' : ''}" data-id="${esc(i.id)}" title="${esc(p.links.get(i.id)?.why || '')}">${esc(i.title)}</button>`).join('') || '<span class="hint">No ideas yet.</span>'}</div></div>
+    ${p.statusChanges.length ? `<div class="sec"><div class="hint">Suggested status changes</div>${p.statusChanges.map((c, k) => `<label class="newi"><input type="checkbox" data-sc="${k}"${c.on ? ' checked' : ''}><span><b>${esc(ideaById(c.id).title)}</b> → ${esc(STAT[c.status][1])}<br><span class="why">${esc(c.why || '')}</span></span></label>`).join('')}</div>` : ''}
+    <div class="sec"><div class="hint">New ideas to add to the map</div>${p.newIdeas.map((n, k) => `<label class="newi"><input type="checkbox" data-ni="${k}"${n.on ? ' checked' : ''}><span><b>${esc(n.title)}</b> · ${esc(n.category || 'Unsorted')}<br><span class="why">${esc(n.summary || '')}</span></span></label>`).join('')}
+      <div class="row"><input id="rnew" placeholder="Add a new idea by title" style="flex:1;min-width:180px;border:1.5px solid var(--line);border-radius:10px;padding:10px;min-height:44px;font-size:16px;background:var(--bg)"><button class="btn ghost" id="rnewb">Add</button></div></div>
+    <div class="row"><button class="btn acc" id="rok">Save entry</button><button class="btn ghost" id="rno">Cancel</button></div></div>`;
+  $('rtype').onclick = e => { const b = e.target.closest('button'); if (b) { p.type = b.dataset.t; drawReview(); } };
+  $('rlinks').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const id = b.dataset.id; p.links.has(id) ? p.links.delete(id) : p.links.set(id, {}); b.classList.toggle('on'); };
+  r.querySelectorAll('[data-ni]').forEach(c => c.onchange = () => p.newIdeas[c.dataset.ni].on = c.checked);
+  r.querySelectorAll('[data-sc]').forEach(c => c.onchange = () => p.statusChanges[c.dataset.sc].on = c.checked);
+  $('rnewb').onclick = () => { const v = $('rnew').value.trim(); if (v) { p.newIdeas.push({title: v, category: 'Unsorted', summary: '', on: true}); drawReview(); } };
+  $('rno').onclick = () => { pending = null; drawReview(); };
+  $('rok').onclick = commit;
+}
+
+async function commit() {
+  const p = pending; if (!db) return toast('Saving is unavailable here');
+  $('rok').disabled = true;
+  const now = Date.now(), links = [];
+  try {
+    for (const [id, l] of p.links) {
+      links.push({id, type: TYPES.some(t => t[0] === l.type) ? l.type : p.type});
+      const i = ideaById(id); if (i) await db.doc('ideas/' + id).set({...i, updated: now});
+    }
+    for (const n of p.newIdeas.filter(n => n.on)) {
+      const id = uid();
+      await db.doc('ideas/' + id).set({id, title: String(n.title).slice(0, 120), kind: String(n.category || 'Unsorted').slice(0, 40), status: p.type === 'dead-end' ? 'dead-end' : 'spark', summary: String(n.summary || ''), created: now, updated: now});
+      links.push({id, type: TYPES.some(t => t[0] === n.type) ? n.type : p.type});
+    }
+    for (const c of p.statusChanges.filter(c => c.on)) { const i = ideaById(c.id); if (i) await db.doc('ideas/' + c.id).set({...i, status: c.status, updated: now}); }
+    const id = uid();
+    await db.doc('journal/' + id).set({id, text: p.text, at: now, type: p.type, links, reflection: p.reflection});
+    pending = null; drawReview(); $('entry').value = ''; $('answer').textContent = '';
+    $('entry').dispatchEvent(new Event('input', {bubbles: true}));
+    toast('Saved to your atlas');
+  } catch { toast('Could not save, try again'); $('rok').disabled = false; }
+}
+
+// ---- dictation
+let listening = false, base = '';
+$('mic').onclick = () => {
+  if (!dict) return;
+  if (listening) { dict.stop().catch(() => {}); return; }
+  base = $('entry').value ? $('entry').value.replace(/\s*$/, ' ') : '';
+  dict.start().catch(err => { if (err?.code === 'not_granted') $('mic').hidden = true; });
+};
+
+// ---- boot
+(async () => {
+  const timer = setTimeout(() => { if (!loaded) $('map').innerHTML = '<div class="empty">Still connecting to your saved atlas… If this stays, reopen the page.</div>'; }, 10000);
+  [db, sample, dict] = await Promise.all(['db','sample','dictation'].map(n => self.claude?.use?.(n)?.catch(() => null) ?? null));
+  if (dict) {
+    $('mic').hidden = false;
+    dict.onPartial(({text}) => $('entry').value = base + text);
+    dict.onFinal(({text}) => { base = base + text + ' '; $('entry').value = base; $('entry').dispatchEvent(new Event('input', {bubbles: true})); });
+    dict.onState(({state}) => { listening = state === 'listening'; $('mic').classList.toggle('on', listening); $('mic').textContent = listening ? 'Stop' : 'Speak'; });
+  }
+  if (!sample) { $('check').hidden = true; $('save').textContent = 'Save'; }
+  if (!db) { clearTimeout(timer); loaded = true; $('map').innerHTML = '<div class="empty">Sign in on claude.ai to keep your atlas. Nothing can be saved in this view.</div>'; drawLog(); return; }
+  let gotI = false, gotJ = false;
+  const ready = () => { if (gotI && gotJ) { loaded = true; clearTimeout(timer); } drawMap(); drawLog(); if (sel && !$('drawer').hidden && !$('drawer').contains(document.activeElement)) openIdea(sel); };
+  db.collection('ideas').onSnapshot(s => { ideas = s.docs.map(d => d.data()); gotI = true; ready(); }, () => toast('Could not load ideas'));
+  db.collection('journal').orderBy('at', 'desc').limit(400).onSnapshot(s => { entries = s.docs.map(d => d.data()); gotJ = true; ready(); }, () => toast('Could not load journal'));
+})();
+
+addEventListener('claude:export', e => e.detail.setRows('#log', entries.map(x => ({Date: fmt(x.at), Entry: x.text, Ideas: (x.links || []).map(l => `${l.type}: ${ideaById(l.id)?.title || ''}`).join('; '), Reflection: x.reflection || ''}))));
+}
+</script>
+</body>
+</html>
