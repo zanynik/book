@@ -41,7 +41,7 @@ def main():
         _, b = parse(ROOT / md); extras += b
     body = f"""<div class="hero"><h1>Zero Profit</h1><p>From a grocery store to a village without money —<br>and what humans might become there.</p></div>
 <div class="viz" data-viz="arrival"></div>
-<p class="atlas"><a href="https://claude.ai/artifact/TjKExxQ2kBDDQLjgiRess7">Idea atlas</a> — the map of all my ideas and projects, this book among them (private to me) · <a href="https://github.com/zanynik/book/tree/claude/clever-albattani-a2pwpv/atlas">how it is built</a></p>
+<p class="atlas"><a href="https://claude.ai/artifact/TjKExxQ2kBDDQLjgiRess7">Idea atlas</a> — the map of all my ideas and projects, this book among them (private to me) · <a href="https://github.com/zanynik/book/tree/main/atlas">how it is built</a></p>
 <h2>Contents</h2><ul class="toc">{''.join(items)}</ul>{extras}"""
     (OUT / "index.html").write_text(page(TITLE, body))
     print(f"built {len(chapters)} chapters -> {OUT}")

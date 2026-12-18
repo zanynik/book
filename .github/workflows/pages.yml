@@ -1,7 +1,7 @@
 name: Build book site
 on:
   push:
-    branches: ["main", "claude/**"]
+    branches: ["main"]
   workflow_dispatch:
 permissions:
   contents: write
