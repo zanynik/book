@@ -110,6 +110,7 @@ h2{font-size:24px;margin-bottom:10px}
       <div class="tools">
         <input id="filter" type="search" placeholder="Search ideas" aria-label="Search ideas">
         <button id="addIdea">New idea</button>
+        <button id="exportOnt" hidden title="Download every idea and journal entry as a Unity Ontology knowledge base (JSON-LD)">Export ontology</button>
       </div>
     </div>
     <div class="legend" id="legend"></div>
@@ -154,7 +155,7 @@ const STAT = Object.fromEntries(STATUS.map(s => [s[0], s]));
 const TYPES = [['progress','Progress'],['learning','Learning'],['dead-end','Dead end'],['note','Note']];
 const DRAFT = 'atlas-draft-ideas';
 
-let db = null, sample = null, dict = null;
+let db = null, sample = null, dict = null, downloads = null;
 let ideas = [], entries = [], sel = null, pending = null, loaded = false;
 
 const toast = m => { $('toast').textContent = m; clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').textContent = '', 2600); };
@@ -221,6 +222,7 @@ function openIdea(id) {
   const es = entriesFor(id);
   const d = $('drawer'); d.hidden = false;
   d.innerHTML = `<div class="dh"><h2 style="font-size:22px">${esc(i.title)}</h2><button class="x" id="dx" aria-label="Close">×</button></div>
+    <p class="hint" style="margin:0 0 6px">Domain: ${esc(domainOf(i))}</p>
     <label for="dt">Title</label><input id="dt" value="${esc(i.title)}">
     <label for="dk">Kind (book, film, game, app, shop, podcast, research, life…)</label><input id="dk" value="${esc(i.kind || '')}" list="kinds">
     <datalist id="kinds">${[...new Set(ideas.map(x => x.kind).filter(Boolean))].map(k => `<option value="${esc(k)}">`).join('')}</datalist>
@@ -356,13 +358,14 @@ $('mic').onclick = () => {
 // ---- boot
 (async () => {
   const timer = setTimeout(() => { if (!loaded) $('map').innerHTML = '<div class="empty">Still connecting to your saved atlas… If this stays, reopen the page.</div>'; }, 10000);
-  [db, sample, dict] = await Promise.all(['db','sample','dictation'].map(n => self.claude?.use?.(n)?.catch(() => null) ?? null));
+  [db, sample, dict, downloads] = await Promise.all(['db','sample','dictation','downloads'].map(n => self.claude?.use?.(n)?.catch(() => null) ?? null));
   if (dict) {
     $('mic').hidden = false;
     dict.onPartial(({text}) => $('entry').value = base + text);
     dict.onFinal(({text}) => { base = base + text + ' '; $('entry').value = base; $('entry').dispatchEvent(new Event('input', {bubbles: true})); });
     dict.onState(({state}) => { listening = state === 'listening'; $('mic').classList.toggle('on', listening); $('mic').textContent = listening ? 'Stop' : 'Speak'; });
   }
+  $('exportOnt').hidden = !downloads;
   if (!sample) { $('check').hidden = true; $('save').textContent = 'Save'; }
   if (!db) { clearTimeout(timer); loaded = true; $('map').innerHTML = '<div class="empty">Sign in on claude.ai to keep your atlas. Nothing can be saved in this view.</div>'; drawLog(); return; }
   let gotI = false, gotJ = false;
@@ -372,7 +375,59 @@ $('mic').onclick = () => {
 })();
 
 addEventListener('claude:export', e => e.detail.setRows('#log', entries.map(x => ({Date: fmt(x.at), Entry: x.text, Ideas: (x.links || []).map(l => `${l.type}: ${ideaById(l.id)?.title || ''}`).join('; '), Reflection: x.reflection || ''}))));
+// Unity Ontology (Unity Catalog OSS): domains hold pages; a big project and its pieces share one domain.
+const KIND_DOMAIN = {'Apps':'apps','AI & knowledge':'ai-knowledge','Film & stories':'films-stories','Life':'life','Writing & sites':'writing-sites','Meta':'atlas','Work':'work'};
+const slug = t => String(t || 'unsorted').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'unsorted';
+function domainOf(i) {
+  const seen = new Set();
+  while (parentOf(i) && !seen.has(i.id)) { seen.add(i.id); i = parentOf(i); }
+  return kids(i.id).length ? slug(i.id) : (KIND_DOMAIN[i.kind] || slug(i.kind));
 }
+function ontologyJsonLd() {
+  const id = x => ({'@id': x});
+  const iso = ms => new Date(ms).toISOString().replace(/\.\d+Z$/, 'Z');
+  const date = ms => ({'@value': iso(ms), '@type': 'xsd:dateTime'});
+  const ideaIri = x => 'https://zanynik.com/atlas/ideas/' + encodeURIComponent(x);
+  const pub = {'uc:state': id('uc:Published')};
+  const graph = [];
+  for (const d of [...new Set([...ideas.map(domainOf), 'atlas'])].sort())
+    graph.push({'@id': 'dom:' + d, '@type': ['skos:ConceptScheme', 'uc:Domain'], 'skos:prefLabel': d, 'uc:tagKey': d});
+  const typed = (key, type, pageType, label, about, more) => graph.push({'@id': 'atlas:' + key, '@type': type, 'uc:pageType': id('uc:' + pageType), ...pub,
+    'skos:inScheme': id('dom:atlas'), 'rdfs:label': label, 'rdfs:comment': about, ...more});
+  typed('Idea', 'owl:Class', 'ClassPage', 'Idea', 'Something worth doing: a project, an artifact, or a thought that may become one.', {});
+  typed('JournalEntry', 'owl:Class', 'ClassPage', 'Journal entry', 'Something written or spoken, mapped onto the ideas it moves forward.', {});
+  typed('status', 'owl:DatatypeProperty', 'PropertyPage', 'Status', 'Where an idea stands: ' + STATUS.map(x => x[0]).join(', ') + '.', {'rdfs:domain': id('atlas:Idea'), 'rdfs:range': id('xsd:string')});
+  typed('entryType', 'owl:DatatypeProperty', 'PropertyPage', 'Entry type', 'What an entry is: ' + TYPES.map(x => x[0]).join(', ') + '.', {'rdfs:domain': id('atlas:JournalEntry'), 'rdfs:range': id('xsd:string')});
+  typed('partOf', 'owl:ObjectProperty', 'RelationshipPage', 'part of', 'An artifact belongs to the big project it serves.', {'rdfs:domain': id('atlas:Idea'), 'rdfs:range': id('atlas:Idea'), 'uc:cardinality': id('uc:ManyToOne')});
+  typed('movesForward', 'owl:ObjectProperty', 'RelationshipPage', 'moves forward', 'A journal entry is mapped onto every idea it is about.', {'rdfs:domain': id('atlas:JournalEntry'), 'rdfs:range': id('atlas:Idea'), 'uc:cardinality': id('uc:ManyToMany')});
+  for (const i of [...ideas].sort((a, b) => domainOf(a).localeCompare(domainOf(b)) || a.id.localeCompare(b.id))) {
+    const p = parentOf(i), es = entriesFor(i.id).slice().sort((a, b) => a.at - b.at);
+    const body = [`**Status:** ${i.status || 'spark'} · **Kind:** ${i.kind || ''}`, p ? `**Part of:** ${p.title}` : '',
+      kids(i.id).length ? '**Pieces:** ' + kids(i.id).map(k => k.title).join(', ') : '',
+      es.length ? '## Path\n\n' + es.map(e => `- ${iso(e.at).slice(0, 10)} · ${e.type || 'note'}: ${String(e.text || '').replace(/\s+/g, ' ').trim()}`).join('\n') : ''].filter(Boolean).join('\n\n');
+    const urls = safeLinks(i).map(l => l.url).filter(u => /^https:\/\/[^\s<>"{}|\\^`]+$/.test(u));
+    const n = {'@id': ideaIri(i.id), '@type': ['skos:Concept', 'uc:Page'], 'uc:pageType': id('uc:DefaultPage'), ...pub,
+      'skos:inScheme': id('dom:' + domainOf(i)), 'skos:prefLabel': i.title, 'skos:definition': i.summary || i.title, 'skos:scopeNote': body};
+    if (p && domainOf(p) === domainOf(i)) n['skos:related'] = id(ideaIri(p.id));
+    if (urls.length) n['rdfs:seeAlso'] = urls.map(id);
+    if (i.created) n['dcterms:created'] = date(i.created);
+    if (i.updated) n['dcterms:modified'] = date(i.updated);
+    graph.push(n);
+  }
+  return JSON.stringify({'@context': {atlas: 'https://zanynik.com/atlas/schema#', dom: 'https://zanynik.com/atlas/domains/',
+    owl: 'http://www.w3.org/2002/07/owl#', rdfs: 'http://www.w3.org/2000/01/rdf-schema#', skos: 'http://www.w3.org/2004/02/skos/core#',
+    dcterms: 'http://purl.org/dc/terms/', xsd: 'http://www.w3.org/2001/XMLSchema#', uc: 'https://unitycatalog.io/ns/knowledge#'},
+    '@graph': graph}, null, 1);
+}
+$('exportOnt').onclick = async () => {
+  if (!ideas.length) return toast('No ideas to export yet.');
+  if (!downloads) return toast('Downloads are not available here.');
+  try { await downloads.save({filename: 'atlas-ontology-' + new Date().toISOString().slice(0, 10) + '.json', data: ontologyJsonLd()}); }
+  catch (e) { return toast(e?.code === 'declined' ? 'Export cancelled.' : 'The file was not saved.'); }
+  toast('Exported ' + ideas.length + ' ideas as a Unity Ontology file.');
+};
+}
+
 </script>
 </body>
 </html>
