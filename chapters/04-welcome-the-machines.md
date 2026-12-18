@@ -31,6 +31,16 @@ Today, changing careers is brutally hard. You need experience to get experience.
 
 In the village, the threshold is almost zero. You read the job board. You go to the café on Tuesday evening where the drone people meet. You join, or you don't. If you put your own idea on the *Starting something* column and three people turn up, you have a team. If thirty people turn up, and the drones turn out to be very useful for watching the orchards, you have — without anyone ever deciding it — the drone department.
 
+## Work that lets you be
+
+Not every day is a day for big thinking. Some of the people who do the deepest work need, at certain times in their lives, a job that simply lets them be: shaping a hedge into a nice round shape, weeding a long row of beans, folding clothes, washing the café's cups. Hands busy, head quiet. Repeating something simple is not a lesser kind of work. Sometimes it is exactly the rest a busy mind needs, and good ideas have a habit of arriving while you do it.
+
+Today that is hard to choose. A job is a contract, a salary, a title. If a researcher wants to spend a month trimming plants, she has to quit, explain the gap on her CV, and find the money to live on. So almost nobody does.
+
+The job board does not care. *Gardens — shaping the hedges along the river, any day this week.* Today you are tired and want something simple, so you go. Tomorrow you feel restless and go to the drone workshop. Next month you try the bakery's night shift, just to see. Each choice is small and can be undone the next morning. Following your mood is allowed, and it turns out to be a way of exploring too: people find the work they love by trying a little of everything.
+
+A board like this fits whatever a person needs at that point in their life. The economy stops asking people to fit the jobs, and lets the work fit the people.
+
 ## Everyone serves
 
 Here is something that is already true today, but invisible: **everyone is serving everyone.** The engineer who designs a sensor three continents away helps the farmer whose rice you eat tonight. We just cannot see it, because money sits in between and turns every relationship into a transaction.
