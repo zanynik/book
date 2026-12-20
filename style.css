@@ -1,0 +1,28 @@
+:root{--bg:#fbf8f2;--ink:#2b2a27;--muted:#7a756c;--accent:#2f7d5b;--red:#c2533f;--card:#fff;--line:#e6e0d4}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1a18;--ink:#ece7dd;--muted:#a39d92;--card:#24231f;--line:#3a3833;--accent:#5fbf8f;--red:#e07a63}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.7 Georgia,'Iowan Old Style',serif}
+main{max-width:720px;margin:0 auto;padding:2.5rem 1.25rem 5rem}
+h1{font-size:2.1rem;line-height:1.2;margin:.5rem 0 1.5rem}
+h2{font-size:1.35rem;margin-top:2.5rem}
+a{color:var(--accent)}
+blockquote{margin:1.2rem 0;padding:.8rem 1.1rem;background:var(--card);border-left:4px solid var(--accent);border-radius:6px;font-family:'Courier New',monospace;font-size:.9em}
+blockquote p{margin:.2rem 0}
+nav.top{font:14px/1.4 system-ui,sans-serif;display:flex;justify-content:space-between;color:var(--muted)}
+nav.pager{display:flex;justify-content:space-between;margin-top:4rem;font:15px system-ui,sans-serif}
+.kind{display:inline-block;font:12px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.viz{margin:2rem -1rem;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;font:14px/1.4 system-ui,sans-serif}
+.viz canvas{width:100%;display:block}
+.viz .controls{display:flex;flex-wrap:wrap;gap:.8rem 1.2rem;align-items:center;margin-top:.7rem}
+.viz label{display:flex;gap:.4rem;align-items:center}
+.viz button{font:inherit;padding:.35rem .9rem;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.viz .cap{color:var(--muted);margin-top:.5rem;font-size:13px}
+.toc li{margin:.5rem 0}
+.toc .kind{margin-right:.5rem}
+.hero{text-align:center;padding:2rem 0 1rem}
+.hero p{color:var(--muted);font-style:italic}
+.note{margin:2rem 0;padding:1rem 1.2rem;border:1px solid var(--line);border-radius:10px;background:var(--card);font:16px/1.6 system-ui,sans-serif}
+.note h3{margin:0 0 .5rem;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+table{border-collapse:collapse;width:100%;font:15px/1.4 system-ui,sans-serif;margin:1.5rem 0}
+th,td{border-bottom:1px solid var(--line);padding:.5rem .4rem;text-align:left;vertical-align:top}
+.atlas{text-align:center;font:14px/1.5 system-ui,sans-serif;color:var(--muted);margin:1.5rem 0}
