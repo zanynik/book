@@ -58,4 +58,7 @@ uc-knowledge sync markdown_folder --create-source "Atlas journal" \
 
 Then point any MCP client at `http://localhost:8080/api/2.1/unity-catalog/mcp/ontology` and ask it things like *what has been tried for the zero-profit store, and what failed?*
 
-Both files were checked with rdflib against the rules in the importer's source code. Neither has yet been loaded into a running server.
+This was tested on 20 December 2026 against a Unity Catalog server built from the `ontology` branch:
+- **Import:** all 51 pages (45 ideas and the 6 schema pages) were imported with no problems, and the journal synced as 112 snippets.
+- **Search:** `ontology_search` over MCP finds both layers, for example the grocery store's page next to its dead ends.
+- **Atlas export:** the JSON-LD file from the atlas's export button imports too. It also holds a `work` domain, so create that domain first, or those two ideas land in whichever domain you name with `--domain`.
